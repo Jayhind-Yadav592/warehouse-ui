@@ -1,0 +1,239 @@
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg-canvas);
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-nav);
+  background-color: var(--color-bg-nav);
+  color: var(--color-text-inverse);
+  border-bottom: 1px solid var(--color-border-nav);
+}
+
+.headerInner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.brandRow {
+  width: 100%;
+  min-height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--min-tap-target);
+  color: var(--color-text-inverse);
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brandIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-nav-active);
+  color: var(--color-text-inverse);
+}
+
+.brandName {
+  font-size: 1.0625rem;
+}
+
+.brandTag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-nav-hover);
+  color: var(--color-text-inverse-muted);
+  border: 1px solid var(--color-border-nav);
+}
+
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--min-tap-target);
+  min-height: var(--min-tap-target);
+  border: 1px solid var(--color-border-nav);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-nav-hover);
+  color: var(--color-text-inverse);
+  cursor: pointer;
+}
+
+.menuButton:hover {
+  background-color: #334155;
+}
+
+.navCluster {
+  display: none;
+  width: 100%;
+  padding-bottom: var(--space-4);
+  border-top: 1px solid var(--color-border-nav);
+  padding-top: var(--space-3);
+}
+
+.navClusterOpen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--min-tap-target);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  color: var(--color-text-inverse-muted);
+  text-decoration: none;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navLink:hover {
+  background-color: var(--color-bg-nav-hover);
+  color: var(--color-text-inverse);
+}
+
+.navLinkActive {
+  background-color: var(--color-bg-nav-active);
+  color: var(--color-text-inverse);
+  font-weight: 600;
+}
+
+.userArea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-nav);
+}
+
+.identity {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.username {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text-inverse);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logoutButton {
+  min-height: var(--min-tap-target);
+  background-color: var(--color-bg-nav-hover);
+  color: var(--color-text-inverse);
+  border-color: var(--color-border-nav);
+}
+
+.logoutButton:hover:not(:disabled) {
+  background-color: #334155;
+}
+
+.main {
+  flex: 1 1 auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+.main:focus {
+  outline: none;
+}
+
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .headerInner {
+    flex-wrap: nowrap;
+    min-height: var(--nav-height);
+    gap: var(--space-5);
+  }
+
+  .brandRow {
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .menuButton {
+    display: none;
+  }
+
+  .navCluster {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1 1 auto;
+    width: auto;
+    padding: 0;
+    border-top: none;
+    gap: var(--space-4);
+  }
+
+  .nav {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .userArea {
+    flex-wrap: nowrap;
+    padding-top: 0;
+    border-top: none;
+    gap: var(--space-3);
+    flex-shrink: 0;
+  }
+
+  .logoutButton {
+    min-height: 40px;
+  }
+
+  .main {
+    padding: var(--space-8) var(--space-6);
+  }
+}
