@@ -8,7 +8,7 @@ Frontend web console for the **WareFlow** 5×5 Automated Warehouse Management Sy
 - **Backend API Repository:** [`https://github.com/Jayhind-Yadav592/warehouse-api`](https://github.com/Jayhind-Yadav592/warehouse-api) (setup guide: [`warehouse-api/README.md`](https://github.com/Jayhind-Yadav592/warehouse-api/blob/main/README.md))
 - **Design & Architecture:** [`./DESIGN.md`](./DESIGN.md)
 - **AI Usage & Verification Log:** [`./AI_USAGE.md`](./AI_USAGE.md)
-- **Hosted HTTPS URLs:** Pending Vercel + Render deployment after repository push.
+- **Hosted HTTPS URLs:** **Frontend UI (Vercel):** https://warehouse-ui-psi.vercel.app | **Backend API (Railway):** https://warehouse-api-production-086d2c68.up.railway.app
 
 ---
 
@@ -143,8 +143,8 @@ npm test
 
 ## 5. Known Limitations & Hosting Notes
 
-- **Hosting Architecture:** Frontend on **Vercel (Hobby free tier)** (`vercel.json` SPA rewrite configured), API on **Render Free Web Service**, and persistent database on **Neon Free Tier PostgreSQL** (`DATABASE_URL`). Hosted HTTPS URLs will be populated immediately after deployment.
-- **Render Cold-Start Latency:** The backend host (Render Free Web Service) spins down after 15 minutes of inactivity (~1 minute wake time on the first request). `LoginPage` and `ProtectedRoute` automatically display a non-blocking cold-start guidance banner if authentication or session hydration takes longer than `3000ms`.
-- **Neon Free Tier Auto-Suspend & Compute Budget:** Persistent PostgreSQL (Neon Free Tier) auto-suspends compute after 5 minutes of inactivity (~sub-second to ~2s wake latency) and provides 100 CU-hours/month. To conserve compute quota, the Warehouse Map pauses polling (`visibilitychange`) when the browser tab is hidden, unmounted, or signed out.
+- **Hosting Architecture:** Frontend on **Vercel (Hobby free tier)** (`https://warehouse-ui-psi.vercel.app`, `vercel.json` SPA rewrite configured), API on **Railway** (`https://warehouse-api-production-086d2c68.up.railway.app`, Serverless App Sleeping enabled), and persistent database on **Neon Free Tier PostgreSQL** (`DATABASE_URL`).
+- **Cold-Start Latency:** If the backend container sleeps during idle periods or Neon Free Tier compute auto-suspends (5 min idle), `LoginPage` and `ProtectedRoute` automatically display a non-blocking wake-up banner if authentication or session hydration takes longer than `3000ms`.
+- **Neon Free Tier Compute Budget:** Neon Free Tier auto-suspends compute after 5 minutes of inactivity (~sub-second to ~2s wake latency) and provides 100 CU-hours/month. To conserve compute quota, the Warehouse Map pauses polling (`visibilitychange`) when the browser tab is hidden, unmounted, or signed out.
 - **Vercel Free Tier Limits:** Vercel Hobby free tier is for personal/non-commercial projects (100 GB/month bandwidth) and supports automatic HTTPS and SPA deep-link routing via `vercel.json`.
-- **Post-Deadline Availability:** Free-tier hosted services are planned to remain online for at least 14 days after the submission deadline.
+- **Post-Deadline Availability:** Hosted services are configured and verified online (`2026-11-30`) to support the post-submission evaluation window.
