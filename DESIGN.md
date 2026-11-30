@@ -99,7 +99,7 @@ ensures unloading **atomically releases** the storage slot, pallet number, and b
 
 ### Decision D1 Rationale: Multi-Session Bearer Tokens vs Cookies
 
-Separate hosted HTTPS domains (e.g., Vercel `*.vercel.app` UI calling Render `*.onrender.com` API) suffer from cross-site `SameSite=Lax`/`None` cookie blocking in modern browsers, and single-token-per-user models (like DRF's default `Token` with `OneToOneField`) cause multi-tab or multi-context Playwright runs using the same account to invalidate each other on logout.
+Separate hosted HTTPS domains (e.g., Vercel `*.vercel.app` UI calling Railway `*.up.railway.app` API) suffer from cross-site `SameSite=Lax`/`None` cookie blocking in modern browsers, and single-token-per-user models (like DRF's default `Token` with `OneToOneField`) cause multi-tab or multi-context Playwright runs using the same account to invalidate each other on logout.
 
 Therefore, WareFlow uses **`AuthToken` (`ForeignKey(User)`)** with **`BearerTokenAuthentication`**:
 - Each login issues an independent 24-hour token (`Authorization: Bearer <token>`).
@@ -177,4 +177,4 @@ Therefore, WareFlow uses **`AuthToken` (`ForeignKey(User)`)** with **`BearerToke
 - **No Physical Hardware Simulation or Shuttle Animation:** Shuttle `SH-01` is read-only database telemetry; physical PLC/shuttle motion simulation, animation, and shuttle control/editing are intentionally out of scope.
 - **Soft-Deactivation Instead of User Deletion:** `DELETE /api/users/<id>/` sets `is_active=False` and deletes active `AuthToken`s rather than deleting the `User` row, preserving `PalletMovement.actor` (`on_delete=PROTECT`) audit integrity while allowing future reactivation.
 - **Polling Instead of WebSockets / Redis:** Sequential `2200ms` HTTP polling satisfies the `<= 5s` cross-session freshness target cleanly without adding Redis, Channels, or worker dynos.
-- **Hosted Deployment Stack:** Configured for Render Free Web Service (API), Neon Free Tier PostgreSQL (`DATABASE_URL`), and Vercel Hobby (`vercel.json` SPA routing) — deployment pending repository push.
+- **Hosted Deployment Stack:** Live frontend on **Vercel Hobby** (`https://warehouse-ui-psi.vercel.app`, `vercel.json` SPA routing), live API on **Railway** (`https://warehouse-api-production-086d2c68.up.railway.app`, Python `3.11`, Target Port `8080`, Serverless / App Sleeping enabled on Railway's card-free 30-day / \$5.00 trial), and persistent **Neon Free Tier PostgreSQL** (`DATABASE_URL` with `sslmode=require` and Django `conn_health_checks=True` to recover cleanly after Neon's 5-minute idle auto-suspend).

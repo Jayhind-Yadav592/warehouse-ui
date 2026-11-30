@@ -1,6 +1,6 @@
 # WareFlow UI (`warehouse-ui`)
 
-Frontend web console for the **WareFlow** 5×5 Automated Warehouse Management System (WMS), built with **React 18.3**, **TypeScript 5.6**, and **Vite 6.0**.
+Frontend web console for the **WareFlow** 5×5 Automated Warehouse Management System (WMS), built with **React `18.3.1`**, **TypeScript `5.9.3`** (`^5.6.3` in `package.json`), and **Vite `6.4.6`** (`^6.0.11` in `package.json`).
 
 ### Documentation & Companion Repository Links
 
@@ -137,14 +137,15 @@ npm test
 
 - **Strict Credential Requirement:** `tests/helpers/env.ts` fails loudly if any of the six `EVAL_*` variables is missing or blank (no hardcoded fallback passwords).
 - **JSON Reporting:** Configured with `[['list'], ['json', { outputFile }]]` where `outputFile` reads `PLAYWRIGHT_JSON_OUTPUT_FILE` (defaulting to `test-results/results.json`, creating parent directories automatically).
-- **Observed Result:** **`15/15` Chromium tests passed** across 5 spec files (`auth.spec.ts`, `warehouse.spec.ts`, `rbac-and-reporting.spec.ts`, `users.spec.ts`, `responsive.spec.ts`) with **`0` failed, `0` skipped, `0` flaky** across two consecutive independent runs (`workers: 1`, `fullyParallel: false`).
+- **Observed Result:** **`15/15` Chromium tests passed** across 5 spec files (`auth.spec.ts`, `warehouse.spec.ts`, `rbac-and-reporting.spec.ts`, `users.spec.ts`, `responsive.spec.ts`) with **`0` failed, `0` skipped, `0` flaky** (`1.7m`, producing a `23,594`-byte JSON report) on `timeout: 60_000` (`workers: 1`, `fullyParallel: false`). *(Note: `playwright.config.ts` was raised from `30_000` to `60_000` after `users.spec.ts:29` timed out once at `32.87s` executing 12 sequential Django PBKDF2-SHA256 hashes; two earlier runs in Phases 6–7 also passed `15/15` under `30_000`. Corresponding backend API suite passes `65/65` tests in `warehouse-api`.)*
 
 ---
 
 ## 5. Known Limitations & Hosting Notes
 
-- **Hosting Architecture:** Frontend on **Vercel (Hobby free tier)** (`https://warehouse-ui-psi.vercel.app`, `vercel.json` SPA rewrite configured), API on **Railway** (`https://warehouse-api-production-086d2c68.up.railway.app`, Serverless App Sleeping enabled), and persistent database on **Neon Free Tier PostgreSQL** (`DATABASE_URL`).
-- **Cold-Start Latency:** If the backend container sleeps during idle periods or Neon Free Tier compute auto-suspends (5 min idle), `LoginPage` and `ProtectedRoute` automatically display a non-blocking wake-up banner if authentication or session hydration takes longer than `3000ms`.
-- **Neon Free Tier Compute Budget:** Neon Free Tier auto-suspends compute after 5 minutes of inactivity (~sub-second to ~2s wake latency) and provides 100 CU-hours/month. To conserve compute quota, the Warehouse Map pauses polling (`visibilitychange`) when the browser tab is hidden, unmounted, or signed out.
+- **Hosting Architecture:** Frontend on **Vercel (Hobby free tier)** (`https://warehouse-ui-psi.vercel.app`, `vercel.json` SPA rewrite configured), API on **Railway** (`https://warehouse-api-production-086d2c68.up.railway.app`, Serverless App Sleeping enabled), and persistent database on **Neon Free Tier PostgreSQL** (`DATABASE_URL` + `conn_health_checks=True`).
+- **Railway Card-Free Trial Limits (`30 days or $5.00`):** The Railway backend runs without any payment card or paid upgrade on a 30-day / \$5.00 trial started `2026-11-29`. While 30 calendar days covers beyond the 14-day post-deadline window (~`2026-12-29`), Railway stops running deployments if **either** 30 days elapse **or** the \$5.00 usage credit runs out early (requiring a manual switch to Railway's \$1/month Free plan capped at `0.5 GB` RAM / `1 vCPU` rather than purchasing an upgrade).
+- **Cold-Start Latency:** When Railway Serverless sleeps after idle inactivity or Neon Free Tier compute auto-suspends (5 min idle), `LoginPage` and `ProtectedRoute` automatically display a non-blocking wake-up banner if authentication or session hydration takes longer than `3000ms`.
+- **Neon Free Tier Compute Budget:** Neon Free Tier auto-suspends compute after 5 minutes of inactivity (~sub-second to ~2s wake latency) and provides 100 CU-hours/month. To conserve compute quota and Railway active credits, the Warehouse Map pauses `2200ms` polling (`visibilitychange`) when the browser tab is hidden, unmounted, or signed out.
 - **Vercel Free Tier Limits:** Vercel Hobby free tier is for personal/non-commercial projects (100 GB/month bandwidth) and supports automatic HTTPS and SPA deep-link routing via `vercel.json`.
-- **Post-Deadline Availability:** Hosted services are configured and verified online (`2026-11-30`) to support the post-submission evaluation window.
+- **Post-Deadline Availability:** Hosted services are configured and verified online (`2026-11-30`) with card-free tiers to support the 14-day post-submission evaluation window subject to Railway's 30-day / \$5.00 trial limits noted above.
