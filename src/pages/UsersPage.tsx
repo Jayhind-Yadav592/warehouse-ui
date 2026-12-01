@@ -14,12 +14,21 @@ import { EditUserModal } from '../features/users/EditUserModal';
 import sharedStyles from '../styles/shared.module.css';
 import type { DeactivateUserResponse, Role, UserRecord } from '../types/api';
 import { formatDateTime, isAbortError } from '../utils/format';
+import styles from './UsersPage.module.css';
 
 const ROLE_BADGE_VARIANT: Record<Role, BadgeVariant> = {
   ADMIN: 'primary',
   AUDITOR: 'warning',
   TECHNICIAN: 'success',
 };
+
+function getUsernameInitials(username: string): string {
+  const parts = username.trim().split(/[\s._-]+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return username.trim().slice(0, 2).toUpperCase() || 'U';
+}
 
 export function UsersPage() {
   const { user: currentUser } = useAuth();
@@ -121,6 +130,9 @@ export function UsersPage() {
     }
   };
 
+  const activeCount = users.filter((u) => u.is_active).length;
+  const inactiveCount = users.length - activeCount;
+
   return (
     <section className={sharedStyles.page} data-testid="page-users">
       <div className={sharedStyles.pageHeader}>
@@ -181,129 +193,146 @@ export function UsersPage() {
           {errorMessage}
         </Banner>
       ) : (
-        <div className={sharedStyles.card}>
-          {errorMessage && (
-            <div style={{ marginBottom: 'var(--space-4)' }}>
-              <Banner variant="error" onDismiss={() => setErrorMessage(null)}>
-                {errorMessage}
-              </Banner>
+        <>
+          <div className={styles.summaryStrip}>
+            <div className={styles.summaryStatCard}>
+              <span className={styles.summaryStatLabel}>Total Accounts</span>
+              <span className={styles.summaryStatValue}>{users.length}</span>
             </div>
-          )}
-
-          <div className={sharedStyles.cardHeader}>
-            <div>
-              <h2 className={sharedStyles.cardTitle}>Warehouse Accounts</h2>
-              <p className={sharedStyles.cardSubtitle}>
-                {users.length} total account{users.length === 1 ? '' : 's'} configured
-              </p>
+            <div className={styles.summaryStatCard}>
+              <span className={styles.summaryStatLabel}>Active Operators</span>
+              <span className={styles.summaryStatValue}>{activeCount}</span>
             </div>
-            <Badge variant="primary">Admin Only</Badge>
+            <div className={styles.summaryStatCard}>
+              <span className={styles.summaryStatLabel}>Inactive Accounts</span>
+              <span className={styles.summaryStatValue}>{inactiveCount}</span>
+            </div>
           </div>
 
-          {users.length === 0 ? (
-            <div className={sharedStyles.emptyState}>No user accounts found.</div>
-          ) : (
-            <div className={sharedStyles.tableScroll}>
-              <table className={sharedStyles.table} data-testid="users-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Username</th>
-                    <th scope="col">Role</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Last Login</th>
-                    <th scope="col">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {users.map((record) => {
-                    const isSelf =
-                      currentUser !== null && record.id === currentUser.id;
-                    const isReactivating = reactivatingUserId === record.id;
+          <div className={sharedStyles.card}>
+            {errorMessage && (
+              <div className={styles.inlineErrorWrap}>
+                <Banner variant="error" onDismiss={() => setErrorMessage(null)}>
+                  {errorMessage}
+                </Banner>
+              </div>
+            )}
 
-                    return (
-                      <tr key={record.id} data-testid={`user-row-${record.username}`}>
-                        <td>
-                          <div
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '0.5rem',
-                              flexWrap: 'wrap',
-                            }}
-                          >
-                            <span className={sharedStyles.mono}>{record.username}</span>
-                            {isSelf && <Badge variant="neutral">You</Badge>}
-                          </div>
-                        </td>
-                        <td>
-                          <Badge variant={ROLE_BADGE_VARIANT[record.role]}>
-                            {ROLE_LABELS[record.role]}
-                          </Badge>
-                        </td>
-                        <td>
-                          <Badge variant={record.is_active ? 'success' : 'danger'}>
-                            {record.is_active ? 'Active' : 'Inactive'}
-                          </Badge>
-                        </td>
-                        <td>{formatDateTime(record.last_login, 'Never')}</td>
-                        <td>
-                          <div
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '0.5rem',
-                              flexWrap: 'wrap',
-                            }}
-                          >
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              data-testid={`reset-password-btn-${record.username}`}
-                              onClick={() => setEditingUser(record)}
-                              leftIcon={<KeyRound size={14} aria-hidden="true" />}
-                            >
-                              Edit / Reset Password
-                            </Button>
+            <div className={sharedStyles.cardHeader}>
+              <div>
+                <h2 className={sharedStyles.cardTitle}>Warehouse Accounts</h2>
+                <p className={sharedStyles.cardSubtitle}>
+                  {users.length} total account{users.length === 1 ? '' : 's'} configured
+                </p>
+              </div>
+              <Badge variant="primary">Admin Only</Badge>
+            </div>
 
-                            {record.is_active ? (
-                              <Button
-                                variant="danger"
-                                size="sm"
-                                disabled={isSelf}
-                                title={
-                                  isSelf
-                                    ? 'You cannot deactivate your own account.'
-                                    : `Deactivate ${record.username}`
-                                }
-                                data-testid={`toggle-active-btn-${record.username}`}
-                                onClick={() => setDeactivatingUser(record)}
-                                leftIcon={<ShieldOff size={14} aria-hidden="true" />}
-                              >
-                                Deactivate
-                              </Button>
-                            ) : (
+            {users.length === 0 ? (
+              <div className={sharedStyles.emptyState}>No user accounts found.</div>
+            ) : (
+              <div className={sharedStyles.tableScroll}>
+                <table className={sharedStyles.table} data-testid="users-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Username</th>
+                      <th scope="col">Role</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Last Login</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {users.map((record) => {
+                      const isSelf =
+                        currentUser !== null && record.id === currentUser.id;
+                      const isReactivating = reactivatingUserId === record.id;
+
+                      return (
+                        <tr key={record.id} data-testid={`user-row-${record.username}`}>
+                          <td>
+                            <div className={styles.userCellInner}>
+                              <span className={styles.rowAvatar} aria-hidden="true">
+                                {getUsernameInitials(record.username)}
+                              </span>
+                              <span className={sharedStyles.mono}>{record.username}</span>
+                              {isSelf && <Badge variant="neutral">You</Badge>}
+                            </div>
+                          </td>
+                          <td>
+                            <Badge variant={ROLE_BADGE_VARIANT[record.role]}>
+                              {ROLE_LABELS[record.role]}
+                            </Badge>
+                          </td>
+                          <td>
+                            <Badge variant={record.is_active ? 'success' : 'danger'}>
+                              <span className={styles.statusDotLabel}>
+                                <span
+                                  className={[
+                                    styles.statusDot,
+                                    record.is_active
+                                      ? styles.statusDotActive
+                                      : styles.statusDotInactive,
+                                  ].join(' ')}
+                                  aria-hidden="true"
+                                />
+                                {record.is_active ? 'Active' : 'Inactive'}
+                              </span>
+                            </Badge>
+                          </td>
+                          <td>{formatDateTime(record.last_login, 'Never')}</td>
+                          <td>
+                            <div className={styles.actionsCellInner}>
                               <Button
                                 variant="secondary"
                                 size="sm"
-                                loading={isReactivating}
-                                disabled={isSelf || isReactivating}
-                                data-testid={`toggle-active-btn-${record.username}`}
-                                onClick={() => void handleReactivate(record)}
-                                leftIcon={<UserCheck size={14} aria-hidden="true" />}
+                                data-testid={`reset-password-btn-${record.username}`}
+                                onClick={() => setEditingUser(record)}
+                                leftIcon={<KeyRound size={14} aria-hidden="true" />}
                               >
-                                Reactivate
+                                Edit / Reset Password
                               </Button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+
+                              {record.is_active ? (
+                                <Button
+                                  variant="danger"
+                                  size="sm"
+                                  disabled={isSelf}
+                                  title={
+                                    isSelf
+                                      ? 'You cannot deactivate your own account.'
+                                      : `Deactivate ${record.username}`
+                                  }
+                                  data-testid={`toggle-active-btn-${record.username}`}
+                                  onClick={() => setDeactivatingUser(record)}
+                                  leftIcon={<ShieldOff size={14} aria-hidden="true" />}
+                                >
+                                  Deactivate
+                                </Button>
+                              ) : (
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
+                                  loading={isReactivating}
+                                  disabled={isSelf || isReactivating}
+                                  data-testid={`toggle-active-btn-${record.username}`}
+                                  onClick={() => void handleReactivate(record)}
+                                  leftIcon={<UserCheck size={14} aria-hidden="true" />}
+                                >
+                                  Reactivate
+                                </Button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </>
       )}
 
       <CreateUserModal

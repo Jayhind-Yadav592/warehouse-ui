@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type KeyboardEvent } from 'react';
 
 import { Badge } from '../../components/Badge';
 import { Banner } from '../../components/Banner';
@@ -14,7 +14,7 @@ export interface OccupancyHistoryChartProps {
 
 const SVG_WIDTH = 680;
 const SVG_HEIGHT = 260;
-const MARGIN = { top: 24, right: 20, bottom: 44, left: 42 };
+const MARGIN = { top: 26, right: 20, bottom: 44, left: 42 };
 const PLOT_WIDTH = SVG_WIDTH - MARGIN.left - MARGIN.right;
 const PLOT_HEIGHT = SVG_HEIGHT - MARGIN.top - MARGIN.bottom;
 
@@ -35,6 +35,13 @@ export function OccupancyHistoryChart({
   const yTicks = [0, 6, 12, 18, capacity].filter(
     (value, idx, arr) => value <= capacity && arr.indexOf(value) === idx,
   );
+
+  const handleBarKeyDown = (event: KeyboardEvent<SVGGElement>, index: number) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      setActiveIndex(index);
+    }
+  };
 
   return (
     <section
@@ -108,7 +115,7 @@ export function OccupancyHistoryChart({
                       y1={y}
                       x2={SVG_WIDTH - MARGIN.right}
                       y2={y}
-                      stroke="var(--color-border-subtle)"
+                      stroke={tick === 0 ? 'var(--color-border-strong)' : 'var(--color-border)'}
                       strokeDasharray={tick === 0 ? undefined : '4 4'}
                       strokeWidth={1}
                     />
@@ -128,7 +135,7 @@ export function OccupancyHistoryChart({
 
               {history.map((day, index) => {
                 const slotWidth = PLOT_WIDTH / history.length;
-                const barWidth = Math.min(54, slotWidth * 0.58);
+                const barWidth = Math.min(52, slotWidth * 0.56);
                 const x = MARGIN.left + index * slotWidth + (slotWidth - barWidth) / 2;
 
                 const occupiedClamped = Math.max(0, Math.min(capacity, day.occupied_count));
@@ -151,17 +158,18 @@ export function OccupancyHistoryChart({
                     onMouseEnter={() => setActiveIndex(index)}
                     onFocus={() => setActiveIndex(index)}
                     onClick={() => setActiveIndex(index)}
+                    onKeyDown={(event) => handleBarKeyDown(event, index)}
                   >
                     <rect
                       className={styles.barFocusOutline}
-                      x={x - 3}
-                      y={MARGIN.top - 3}
-                      width={barWidth + 6}
-                      height={PLOT_HEIGHT + 6}
-                      rx={6}
-                      fill="transparent"
+                      x={x - 4}
+                      y={MARGIN.top - 4}
+                      width={barWidth + 8}
+                      height={PLOT_HEIGHT + 8}
+                      rx={8}
+                      fill={isSelected ? 'rgba(29, 78, 216, 0.05)' : 'transparent'}
                       stroke={isSelected ? 'var(--color-primary)' : 'transparent'}
-                      strokeWidth={isSelected ? 2 : 0}
+                      strokeWidth={isSelected ? 1.75 : 0}
                     />
 
                     {freeHeight > 0 && (
@@ -170,9 +178,11 @@ export function OccupancyHistoryChart({
                         y={freeY}
                         width={barWidth}
                         height={freeHeight}
-                        rx={3}
-                        fill="var(--color-free-border)"
-                        fillOpacity={0.78}
+                        rx={4}
+                        fill="#a7f3d0"
+                        stroke="var(--color-free-border)"
+                        strokeOpacity={0.55}
+                        strokeWidth={1}
                       />
                     )}
 
@@ -182,7 +192,7 @@ export function OccupancyHistoryChart({
                         y={occupiedY}
                         width={barWidth}
                         height={occupiedHeight}
-                        rx={3}
+                        rx={4}
                         fill="var(--color-occupied-border)"
                         stroke="#ffffff"
                         strokeWidth={1}
@@ -191,11 +201,11 @@ export function OccupancyHistoryChart({
 
                     <text
                       x={x + barWidth / 2}
-                      y={MARGIN.top - 7}
+                      y={MARGIN.top - 9}
                       textAnchor="middle"
                       fontSize="11"
                       fontWeight="700"
-                      fill="var(--color-text-primary)"
+                      fill={isSelected ? 'var(--color-primary-text)' : 'var(--color-text-primary)'}
                       fontFamily="var(--font-mono)"
                     >
                       {day.occupied_count}/{capacity}
@@ -203,7 +213,7 @@ export function OccupancyHistoryChart({
 
                     <text
                       x={x + barWidth / 2}
-                      y={MARGIN.top + PLOT_HEIGHT + 20}
+                      y={MARGIN.top + PLOT_HEIGHT + 21}
                       textAnchor="middle"
                       fontSize="11"
                       fontWeight={isSelected ? '700' : '500'}

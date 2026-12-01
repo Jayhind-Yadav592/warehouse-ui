@@ -40,20 +40,25 @@
 }
 
 .swatchFree {
-  background-color: var(--color-free-border);
+  background-color: #a7f3d0;
+  border: 1px solid var(--color-free-border);
 }
 
 .svgWrap {
   width: 100%;
   max-width: 100%;
   overflow: hidden;
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-canvas);
+  border: 1px solid var(--color-border);
 }
 
 .svg {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 300px;
+  max-height: 310px;
 }
 
 .barGroup {
@@ -74,8 +79,8 @@
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  background-color: var(--color-bg-subtle);
-  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-primary-soft);
+  border: 1px solid var(--color-primary-border);
   font-size: 0.875rem;
 }
 
@@ -84,9 +89,90 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+  color: var(--color-text-primary);
 }
 
 .readoutNotes {
   color: var(--color-text-secondary);
   font-size: 0.8125rem;
+}
+
+
+/* =========================================================
+   Clean White Enterprise Chart Card (/dashboard)
+   ========================================================= */
+.chartCard {
+  margin: 0;
+  height: 100%;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.svgWrap {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.swatchOccupied {
+  background: #2563eb;
+  border-color: #1d4ed8;
+}
+
+.swatchFree {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+.barGroup > rect:nth-of-type(2) {
+  fill: #e2e8f0;
+  stroke: #cbd5e1;
+}
+
+.barGroup > rect:nth-of-type(3) {
+  fill: #60a5fa;
+  transition: fill 0.16s ease, filter 0.16s ease;
+}
+
+.barGroup:hover > rect:nth-of-type(3) {
+  fill: #2563eb;
+  filter: drop-shadow(0 4px 10px rgba(37, 99, 235, 0.25));
+}
+
+.barFocusOutline[fill="rgba(29, 78, 216, 0.05)"] {
+  fill: rgba(37, 99, 235, 0.08);
+  stroke: rgba(37, 99, 235, 0.35);
+}
+
+.barFocusOutline[fill="rgba(29, 78, 216, 0.05)"] ~ rect:nth-of-type(3) {
+  fill: #1d4ed8;
+  filter: drop-shadow(0 4px 12px rgba(29, 78, 216, 0.28));
+}
+
+.barGroup > text:nth-of-type(1) {
+  fill: #0f172a;
+  font-weight: 700;
+}
+
+.barGroup > text:nth-of-type(2) {
+  fill: #64748b;
+}
+
+.barFocusOutline[fill="rgba(29, 78, 216, 0.05)"] ~ text:nth-of-type(2) {
+  fill: #1d4ed8;
+  font-weight: 700;
+}
+
+.chartCard table th,
+.chartCard table td {
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.chartCard table td:last-child {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

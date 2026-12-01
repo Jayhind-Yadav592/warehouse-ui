@@ -2,11 +2,13 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  padding: 0.875rem var(--space-4);
   border-radius: var(--radius-md);
   border: 1px solid transparent;
+  border-left-width: 4px;
   font-size: 0.9375rem;
   line-height: 1.45;
+  box-shadow: var(--shadow-xs);
 }
 
 .icon {
@@ -45,6 +47,7 @@
   color: inherit;
   cursor: pointer;
   flex-shrink: 0;
+  transition: background-color 0.15s ease;
 }
 
 .dismiss:hover {
@@ -53,24 +56,28 @@
 
 .info {
   background-color: var(--color-info-bg);
-  border-color: var(--color-info-border);
+  border-color: #bfdbfe;
+  border-left-color: var(--color-info-border);
   color: var(--color-info-text);
 }
 
 .success {
   background-color: var(--color-success-bg);
-  border-color: var(--color-success-border);
+  border-color: #a7f3d0;
+  border-left-color: var(--color-success-border);
   color: var(--color-success-text);
 }
 
 .warning {
   background-color: var(--color-warning-bg);
-  border-color: var(--color-warning-border);
+  border-color: #fde68a;
+  border-left-color: var(--color-warning-border);
   color: var(--color-warning-text);
 }
 
 .error {
   background-color: var(--color-danger-bg);
-  border-color: var(--color-danger-border);
+  border-color: #fecaca;
+  border-left-color: var(--color-danger-border);
   color: var(--color-danger-text);
 }

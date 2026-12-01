@@ -92,7 +92,7 @@ npm run build                      # Builds production static bundle into dist/
 npm run test:unit
 ```
 
-- **Observed Result:** **`9` test files, `41/41` tests passed** (`client`, `config`, `loginPage`, `modal`, `routesAndRoles`, `warehouseMapPage`, `shuttlePage`, `dashboardPage`, `usersPage`).
+- **Observed Result:** **`9` test files, `43/43` tests passed** (`client`, `config`, `loginPage`, `modal`, `routesAndRoles`, `warehouseMapPage`, `shuttlePage`, `dashboardPage`, `usersPage`, including public `/` `HomePage` unauthenticated check and `/login` password visibility toggle).
 
 ### End-to-End Tests (Playwright Chromium)
 
@@ -148,4 +148,4 @@ npm test
 - **Cold-Start Latency:** When Railway Serverless sleeps after idle inactivity or Neon Free Tier compute auto-suspends (5 min idle), `LoginPage` and `ProtectedRoute` automatically display a non-blocking wake-up banner if authentication or session hydration takes longer than `3000ms`.
 - **Neon Free Tier Compute Budget:** Neon Free Tier auto-suspends compute after 5 minutes of inactivity (~sub-second to ~2s wake latency) and provides 100 CU-hours/month. To conserve compute quota and Railway active credits, the Warehouse Map pauses `2200ms` polling (`visibilitychange`) when the browser tab is hidden, unmounted, or signed out.
 - **Vercel Free Tier Limits:** Vercel Hobby free tier is for personal/non-commercial projects (100 GB/month bandwidth) and supports automatic HTTPS and SPA deep-link routing via `vercel.json`.
-- **Post-Deadline Availability:** Hosted services are configured and verified online (`2026-11-30`) with card-free tiers to support the 14-day post-submission evaluation window subject to Railway's 30-day / \$5.00 trial limits noted above.
+- **Post-Deadline Availability:** Hosted services are configured on card-free tiers to support the 14-day post-submission evaluation window subject to Railway's 30-day / \$5.00 trial limits noted above.

@@ -81,16 +81,17 @@ ensures unloading **atomically releases** the storage slot, pallet number, and b
 ## 3. Frontend Component Structure & Routing
 
 - **Routing (`src/routes/`):**
-  - `AppRoutes`: defines public `/login`, protected authenticated shell (`ProtectedRoute` -> `AppShell`), default `/` redirect to `/map`, `/map`, `/shuttle`, role-guarded `/dashboard` (`ADMIN`, `AUDITOR`), role-guarded `/users` (`ADMIN`), and fallback `*` -> `NotFoundPage`.
+  - `AppRoutes`: defines public `/` (`HomePage` architectural landing overview, issuing zero protected API requests), public `/login`, protected authenticated shell (`ProtectedRoute` -> `AppShell`), `/map`, `/shuttle`, role-guarded `/dashboard` (`ADMIN`, `AUDITOR`), role-guarded `/users` (`ADMIN`), and fallback `*` -> `NotFoundPage`.
   - `ProtectedRoute`: gates routes behind `AuthProvider` hydration (`loading` spinner + `3000ms` cold-start banner, `error` retry screen, or redirect to `/login`).
   - `RoleRoute`: evaluates `hasAnyRole(user.role, allowedRoles)` and renders `AccessDeniedPage` in-place on unauthorized navigation.
-- **Shared Shell & Primitives (`src/components/`):** `AppShell` (sticky top header, mobile menu drawer, role-filtered navigation, user badge, logout), `Button`, `Badge`, `Banner`, `Modal`, `Spinner`.
+- **Shared Shell & Primitives (`src/components/`):** `AppShell` (desktop sticky deep-navy sidebar + sticky white top header with role badge & logout; tablet/mobile collapsible navigation drawer), `Button`, `Badge`, `Banner`, `Modal`, `Spinner`.
 - **Pages (`src/pages/`):**
-  - `LoginPage`: credential form with client validation, cold-start notice, and session-expiry banner (`sessionNotice`).
+  - `HomePage`: public landing overview at `/` with inline isometric 3D warehouse/shuttle illustration, interactive-looking architectural 5×5 preview schematic (`A1` Transfer Point + `24` storage slots `A2–E5`), capabilities, workflow, and Admin/Auditor/Technician role overview linking to `/login` (or `/map` when signed in).
+  - `LoginPage`: full-viewport split sign-in experience (clean white credential form panel paired with royal-blue brand panel) with client validation, show/hide character toggle, cold-start notice, and session-expiry banner (`sessionNotice`).
   - `WarehouseMapPage`: 2-column desktop / stacked mobile layout integrating `WarehouseGrid`, `CellDetailsPanel`, `LoadPalletModal`, and `UnloadConfirmModal`.
-  - `ShuttlePage`: read-only view rendering `ShuttleStatusCard` (`SH-01`, status badge, accessible `role="progressbar"` battery meter, `updated_at`, out-of-scope hardware note).
-  - `DashboardPage`: live capacity KPI cards out of `24`, `OccupancyHistoryChart`, `ActivePalletsTable`, and `RecentMovementsTable`.
-  - `UsersPage`: user table (never exposing password hashes) with `CreateUserModal`, `EditUserModal`, `DeactivateUserModal`, and reactivation action.
+  - `ShuttlePage`: read-only view rendering `ShuttleStatusCard` (`SH-01`, status badge, accessible `role="progressbar"` battery meter, charge status pill, `updated_at`, out-of-scope hardware note).
+  - `DashboardPage`: light enterprise Bento analytics surface with live capacity KPI cards out of `24`, 2-column Bento row pairing `FloorSlotMatrixCard` (live 24-slot matrix and row breakdown) with `OccupancyHistoryChart`, plus `ActivePalletsTable` and `RecentMovementsTable`.
+  - `UsersPage`: account summary counters (`Total Accounts`, `Active Operators`, `Inactive Accounts`), user table (never exposing password hashes or tokens) with `CreateUserModal`, `EditUserModal`, `DeactivateUserModal`, and reactivation action.
   - `AccessDeniedPage` & `NotFoundPage`: clean recovery pages linking back to `/map`.
 
 ---
@@ -151,7 +152,7 @@ Therefore, WareFlow uses **`AuthToken` (`ForeignKey(User)`)** with **`BearerToke
   - Interactive buttons, inputs, and selects share `--min-tap-target: 44px` (`Button.md` / `.input` / `.select` / `.navLink`); grid cells maintain `min-height: 54px` (`>= 36px` verified at `390x844`) on narrow viewports and `68px`–`82px` on wider screens.
 - **Responsive Layout:**
   - Desktop (`>= 1024px`): 2-column CSS Grid (`minmax(0, 1.4fr) minmax(320px, 1fr)`) with sticky `CellDetailsPanel`.
-  - Mobile (`390x844` / `375px`): collapsible hamburger navigation drawer in `AppShell`, single-column map + details stack, `minmax(0, 1fr)` grid tracks with `overflow-x: hidden` for zero horizontal overflow, responsive `<Modal>` sizing fitting within viewport bounds, and smooth `scrollIntoView` to the details panel when tapping a cell (`window.innerWidth < 1024`).
+  - Mobile (`390x844` / `375px`): collapsible hamburger navigation drawer in `AppShell`, single-column map + details stack, `minmax(0, 1fr)` grid tracks with `overflow-x: clip` (preserving `position: sticky` on desktop sidebar, header, and details panel while preventing horizontal overflow), responsive `<Modal>` sizing fitting within viewport bounds, and smooth `scrollIntoView` to the details panel when tapping a cell (`window.innerWidth < 1024`).
 
 ---
 

@@ -135,4 +135,25 @@ describe('LoginPage', () => {
       expect(screen.getByTestId('map-landing')).toBeInTheDocument();
     });
   });
+
+  it('toggles password visibility safely without affecting form label association', async () => {
+    const user = userEvent.setup();
+    renderLoginWithMockService();
+
+    const passwordInput = screen.getByLabelText('Password');
+    expect(passwordInput).toHaveAttribute('type', 'password');
+
+    const toggleButton = screen.getByTestId('toggle-password-visibility');
+    expect(toggleButton).toHaveAttribute('aria-label', 'Show characters');
+    expect(toggleButton).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(toggleButton);
+    expect(passwordInput).toHaveAttribute('type', 'text');
+    expect(toggleButton).toHaveAttribute('aria-label', 'Hide characters');
+    expect(toggleButton).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(toggleButton);
+    expect(passwordInput).toHaveAttribute('type', 'password');
+    expect(toggleButton).toHaveAttribute('aria-pressed', 'false');
+  });
 });

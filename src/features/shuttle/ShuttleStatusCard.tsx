@@ -1,4 +1,4 @@
-import { BatteryCharging, Bot, CheckCircle2, Info } from 'lucide-react';
+import { BatteryCharging, Bot, CheckCircle2 } from 'lucide-react';
 
 import { Badge, type BadgeVariant } from '../../components/Badge';
 import { Banner } from '../../components/Banner';
@@ -29,6 +29,16 @@ function clampBattery(pct: number): number {
   return Math.max(0, Math.min(100, Math.round(pct)));
 }
 
+function getBatteryStateLabel(battery: number): { label: string; variant: BadgeVariant } {
+  if (battery <= 15) {
+    return { label: 'Critical Charge', variant: 'danger' };
+  }
+  if (battery <= 30) {
+    return { label: 'Low Charge', variant: 'warning' };
+  }
+  return { label: 'Optimal Charge', variant: 'success' };
+}
+
 export function ShuttleStatusCard({ shuttle }: ShuttleStatusCardProps) {
   const battery = clampBattery(shuttle.battery_percentage);
   const batteryBarClass =
@@ -37,6 +47,7 @@ export function ShuttleStatusCard({ shuttle }: ShuttleStatusCardProps) {
       : battery <= 30
         ? styles.batteryMedium
         : styles.batteryHigh;
+  const batteryState = getBatteryStateLabel(battery);
 
   return (
     <div className={[sharedStyles.card, styles.cardLayout].join(' ')}>
@@ -49,7 +60,9 @@ export function ShuttleStatusCard({ shuttle }: ShuttleStatusCardProps) {
             <h2 className={styles.shuttleTitle} data-testid="shuttle-id">
               {shuttle.identifier}
             </h2>
-            <p className={styles.shuttleCaption}>Automated 5×5 Warehouse Shuttle</p>
+            <p className={styles.shuttleCaption}>
+              Automated 5×5 Warehouse Shuttle · Transfer Hub A1
+            </p>
           </div>
         </div>
 
@@ -68,9 +81,12 @@ export function ShuttleStatusCard({ shuttle }: ShuttleStatusCardProps) {
             <BatteryCharging size={18} aria-hidden="true" />
             <span>Battery Charge</span>
           </span>
-          <span className={styles.batteryValue} data-testid="shuttle-battery">
-            {battery}%
-          </span>
+          <div className={styles.batteryValueGroup}>
+            <Badge variant={batteryState.variant}>{batteryState.label}</Badge>
+            <span className={styles.batteryValue} data-testid="shuttle-battery">
+              {battery}%
+            </span>
+          </div>
         </div>
 
         <div
@@ -101,6 +117,10 @@ export function ShuttleStatusCard({ shuttle }: ShuttleStatusCardProps) {
           <dd className={sharedStyles.detailValue}>{shuttle.status}</dd>
         </div>
         <div className={sharedStyles.detailItem}>
+          <dt className={sharedStyles.detailTerm}>Transfer Interface</dt>
+          <dd className={sharedStyles.detailValue}>A1 Entry / Exit</dd>
+        </div>
+        <div className={sharedStyles.detailItem}>
           <dt className={sharedStyles.detailTerm}>Last Telemetry Update</dt>
           <dd className={sharedStyles.detailValue}>
             {formatDateTime(shuttle.updated_at)}
@@ -109,14 +129,8 @@ export function ShuttleStatusCard({ shuttle }: ShuttleStatusCardProps) {
       </dl>
 
       <Banner variant="info" testId="shuttle-scope-note">
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-          <Info size={16} aria-hidden="true" />
-          <span>
-            Read-only telemetry: shuttle state is persisted in the database and visible to
-            all roles. Physical shuttle hardware control and battery simulation are out of
-            scope.
-          </span>
-        </span>
+        Read-only telemetry: shuttle state is persisted in the database and visible to all
+        roles. Physical shuttle hardware control and battery simulation are out of scope.
       </Banner>
     </div>
   );

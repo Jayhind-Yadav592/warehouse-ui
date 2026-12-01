@@ -1,7 +1,8 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 
 import { AppShell } from '../components/AppShell';
 import { DashboardPage } from '../pages/DashboardPage';
+import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { ShuttlePage } from '../pages/ShuttlePage';
@@ -13,11 +14,11 @@ import { RoleRoute } from './RoleRoute';
 export function AppRoutes() {
   return (
     <Routes>
+      <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
-          <Route index element={<Navigate to="/map" replace />} />
           <Route path="/map" element={<WarehouseMapPage />} />
           <Route path="/shuttle" element={<ShuttlePage />} />
 

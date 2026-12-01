@@ -21,7 +21,7 @@
 
 .kpiGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
   gap: var(--space-4);
 }
 
@@ -30,11 +30,17 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xs);
-  padding: var(--space-4);
+  padding: var(--space-4) var(--space-5);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 0.45rem;
   min-width: 0;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kpiCard:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-sm);
 }
 
 .kpiTop {
@@ -47,12 +53,54 @@
   color: var(--color-text-secondary);
 }
 
+.kpiIconChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.chipOccupied {
+  background-color: var(--color-occupied-bg);
+  color: var(--color-occupied-text);
+  border: 1px solid #fecaca;
+}
+
+.chipFree {
+  background-color: var(--color-free-bg);
+  color: var(--color-free-text);
+  border: 1px solid #a7f3d0;
+}
+
+.chipPrimary {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  border: 1px solid var(--color-primary-border);
+}
+
+.chipDark {
+  background-color: var(--color-bg-nav);
+  color: var(--color-text-inverse);
+}
+
 .kpiValue {
   font-family: var(--font-mono);
   font-size: 1.75rem;
   font-weight: 800;
   line-height: 1.15;
+  font-variant-numeric: tabular-nums;
   color: var(--color-text-primary);
+}
+
+.kpiValueRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 
 .kpiOccupied {
@@ -61,6 +109,27 @@
 
 .kpiFree {
   color: var(--color-free-text);
+}
+
+.miniTrack {
+  width: 100%;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-subtle);
+  overflow: hidden;
+  margin-top: 0.15rem;
+}
+
+.miniFillPrimary {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+}
+
+.miniFillFree {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background-color: var(--color-free-border);
 }
 
 .kpiHint {
@@ -73,4 +142,57 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+}
+
+
+/* =========================================================
+   Clean White Enterprise Analytics Surface (/dashboard)
+   ========================================================= */
+.bentoGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+@media (max-width: 1099px) {
+  .bentoGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpiCard {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.kpiCard:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
+}
+
+.kpiCard:hover .kpiValue {
+  color: #0f172a;
+}
+
+.kpiCard:hover .kpiTop {
+  color: #475569;
+}
+
+:global([data-page="/dashboard"]) [data-testid="active-pallets-table"],
+:global([data-page="/dashboard"]) [data-testid="recent-movements-table"] {
+  background: #ffffff;
+  border-radius: 16px;
+}
+
+:global([data-page="/dashboard"]) tbody td {
+  color: #1e293b;
+}
+
+:global([data-page="/dashboard"]) tbody tr:hover td {
+  background-color: #f1f5f9;
+  color: #0f172a;
 }

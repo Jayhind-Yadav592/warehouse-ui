@@ -10,6 +10,7 @@ import {
   ActivePalletsTable,
   RecentMovementsTable,
 } from '../features/dashboard/DashboardTables';
+import { FloorSlotMatrixCard } from '../features/dashboard/FloorSlotMatrixCard';
 import { OccupancyHistoryChart } from '../features/dashboard/OccupancyHistoryChart';
 import sharedStyles from '../styles/shared.module.css';
 import type { DashboardSummaryResponse } from '../types/api';
@@ -64,6 +65,10 @@ export function DashboardPage() {
       controller.abort();
     };
   }, [loadSummary]);
+
+  const clampedUtilization = summary
+    ? Math.max(0, Math.min(100, Number(summary.utilization_percentage) || 0))
+    : 0;
 
   return (
     <section className={sharedStyles.page} data-testid="page-dashboard">
@@ -133,13 +138,18 @@ export function DashboardPage() {
               <article className={styles.kpiCard}>
                 <div className={styles.kpiTop}>
                   <span>Occupied Storage Slots</span>
-                  <Package size={17} aria-hidden="true" />
+                  <span className={[styles.kpiIconChip, styles.chipOccupied].join(' ')}>
+                    <Package size={16} aria-hidden="true" />
+                  </span>
                 </div>
-                <div
-                  className={[styles.kpiValue, styles.kpiOccupied].join(' ')}
-                  data-testid="stat-occupied-count"
-                >
-                  {summary.occupied_count} / {summary.total_capacity}
+                <div className={styles.kpiValueRow}>
+                  <div
+                    className={[styles.kpiValue, styles.kpiOccupied].join(' ')}
+                    data-testid="stat-occupied-count"
+                  >
+                    {summary.occupied_count} / {summary.total_capacity}
+                  </div>
+                  <Badge variant="danger">In Use</Badge>
                 </div>
                 <p className={styles.kpiHint}>Active pallets across A2–E5</p>
               </article>
@@ -147,13 +157,18 @@ export function DashboardPage() {
               <article className={styles.kpiCard}>
                 <div className={styles.kpiTop}>
                   <span>Free Storage Slots</span>
-                  <CheckCircle2 size={17} aria-hidden="true" />
+                  <span className={[styles.kpiIconChip, styles.chipFree].join(' ')}>
+                    <CheckCircle2 size={16} aria-hidden="true" />
+                  </span>
                 </div>
-                <div
-                  className={[styles.kpiValue, styles.kpiFree].join(' ')}
-                  data-testid="stat-free-count"
-                >
-                  {summary.free_count} / {summary.total_capacity}
+                <div className={styles.kpiValueRow}>
+                  <div
+                    className={[styles.kpiValue, styles.kpiFree].join(' ')}
+                    data-testid="stat-free-count"
+                  >
+                    {summary.free_count} / {summary.total_capacity}
+                  </div>
+                  <Badge variant="success">Available</Badge>
                 </div>
                 <p className={styles.kpiHint}>Available capacity (excluding A1)</p>
               </article>
@@ -161,10 +176,21 @@ export function DashboardPage() {
               <article className={styles.kpiCard}>
                 <div className={styles.kpiTop}>
                   <span>Live Utilization</span>
-                  <Activity size={17} aria-hidden="true" />
+                  <span className={[styles.kpiIconChip, styles.chipPrimary].join(' ')}>
+                    <Activity size={16} aria-hidden="true" />
+                  </span>
                 </div>
-                <div className={styles.kpiValue} data-testid="stat-utilization">
-                  {summary.utilization_percentage}%
+                <div className={styles.kpiValueRow}>
+                  <div className={styles.kpiValue} data-testid="stat-utilization">
+                    {summary.utilization_percentage}%
+                  </div>
+                  <Badge variant="primary">Live Rate</Badge>
+                </div>
+                <div className={styles.miniTrack} aria-hidden="true">
+                  <div
+                    className={styles.miniFillPrimary}
+                    style={{ width: `${clampedUtilization}%` }}
+                  />
                 </div>
                 <p className={styles.kpiHint}>
                   Computed from {summary.total_capacity} storage cells
@@ -174,12 +200,28 @@ export function DashboardPage() {
               <article className={styles.kpiCard} data-testid="dashboard-shuttle-card">
                 <div className={styles.kpiTop}>
                   <span>Shuttle Snapshot</span>
-                  <Bot size={17} aria-hidden="true" />
+                  <span className={[styles.kpiIconChip, styles.chipDark].join(' ')}>
+                    <Bot size={16} aria-hidden="true" />
+                  </span>
                 </div>
                 {summary.shuttle ? (
                   <>
-                    <div className={styles.kpiValue}>
-                      {summary.shuttle.battery_percentage}%
+                    <div className={styles.kpiValueRow}>
+                      <div className={styles.kpiValue}>
+                        {summary.shuttle.battery_percentage}%
+                      </div>
+                      <Badge variant="success">{summary.shuttle.status}</Badge>
+                    </div>
+                    <div className={styles.miniTrack} aria-hidden="true">
+                      <div
+                        className={styles.miniFillFree}
+                        style={{
+                          width: `${Math.max(
+                            0,
+                            Math.min(100, summary.shuttle.battery_percentage),
+                          )}%`,
+                        }}
+                      />
                     </div>
                     <p className={styles.kpiHint}>
                       <strong className={sharedStyles.mono}>
@@ -198,10 +240,19 @@ export function DashboardPage() {
             </div>
           </section>
 
-          <OccupancyHistoryChart
-            history={summary.history}
-            metadata={summary.history_metadata}
-          />
+          <div className={styles.bentoGrid}>
+            <FloorSlotMatrixCard
+              activePallets={summary.active_pallets}
+              occupiedCount={summary.occupied_count}
+              freeCount={summary.free_count}
+              totalCapacity={summary.total_capacity}
+              utilizationPercentage={summary.utilization_percentage}
+            />
+            <OccupancyHistoryChart
+              history={summary.history}
+              metadata={summary.history_metadata}
+            />
+          </div>
 
           <div className={styles.tablesGrid}>
             <ActivePalletsTable pallets={summary.active_pallets} />

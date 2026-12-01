@@ -11,7 +11,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .identityGroup {
@@ -24,25 +24,24 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   border-radius: var(--radius-md);
-  background-color: var(--color-primary-soft);
-  border: 1px solid #93c5fd;
-  color: var(--color-primary-text);
+  background-color: var(--color-bg-nav);
+  color: var(--color-text-inverse);
   flex-shrink: 0;
 }
 
 .shuttleTitle {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 1.375rem;
+  font-size: 1.4rem;
   font-weight: 800;
   color: var(--color-text-primary);
 }
 
 .shuttleCaption {
-  margin: 0.125rem 0 0;
+  margin: 0.15rem 0 0;
   font-size: 0.875rem;
   color: var(--color-text-secondary);
 }
@@ -51,10 +50,15 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-canvas);
+  border: 1px solid var(--color-border);
 }
 
 .batteryHeader {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
@@ -69,10 +73,17 @@
   color: var(--color-text-primary);
 }
 
+.batteryValueGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .batteryValue {
   font-family: var(--font-mono);
-  font-size: 1.125rem;
+  font-size: 1.1875rem;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
   color: var(--color-text-primary);
 }
 
@@ -81,7 +92,7 @@
   height: 14px;
   border-radius: var(--radius-full);
   background-color: var(--color-bg-subtle);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   overflow: hidden;
 }
 
@@ -101,4 +112,15 @@
 
 .batteryLow {
   background-color: var(--color-danger-solid);
+}
+
+.scopeNoteRow {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.scopeNoteRow svg {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
 }

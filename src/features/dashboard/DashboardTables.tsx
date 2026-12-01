@@ -1,3 +1,5 @@
+import { History, PackageCheck } from 'lucide-react';
+
 import { Badge } from '../../components/Badge';
 import sharedStyles from '../../styles/shared.module.css';
 import type { Pallet, PalletMovement } from '../../types/api';
@@ -11,12 +13,32 @@ export function ActivePalletsTable({ pallets }: ActivePalletsTableProps) {
   return (
     <section className={sharedStyles.card}>
       <div className={sharedStyles.cardHeader}>
-        <div>
-          <h2 className={sharedStyles.cardTitle}>Active Pallets</h2>
-          <p className={sharedStyles.cardSubtitle}>
-            Live active stock currently stored in slots A2–E5 ({pallets.length} active)
-          </p>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
+          <span
+            aria-hidden="true"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '36px',
+              height: '36px',
+              borderRadius: 'var(--radius-md)',
+              backgroundColor: 'var(--color-primary-soft)',
+              color: 'var(--color-primary-text)',
+              border: '1px solid var(--color-primary-border)',
+              flexShrink: 0,
+            }}
+          >
+            <PackageCheck size={18} />
+          </span>
+          <div>
+            <h2 className={sharedStyles.cardTitle}>Active Pallets</h2>
+            <p className={sharedStyles.cardSubtitle}>
+              Live active stock currently stored in slots A2–E5 ({pallets.length} active)
+            </p>
+          </div>
         </div>
+        <Badge variant="neutral">{pallets.length} Active</Badge>
       </div>
 
       {pallets.length === 0 ? (
@@ -65,12 +87,32 @@ export function RecentMovementsTable({ movements }: RecentMovementsTableProps) {
   return (
     <section className={sharedStyles.card}>
       <div className={sharedStyles.cardHeader}>
-        <div>
-          <h2 className={sharedStyles.cardTitle}>Recent Stock Movements</h2>
-          <p className={sharedStyles.cardSubtitle}>
-            Latest load and unload audit entries across transfer point A1 and storage slots
-          </p>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
+          <span
+            aria-hidden="true"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '36px',
+              height: '36px',
+              borderRadius: 'var(--radius-md)',
+              backgroundColor: 'var(--color-bg-subtle)',
+              color: 'var(--color-text-secondary)',
+              border: '1px solid var(--color-border)',
+              flexShrink: 0,
+            }}
+          >
+            <History size={18} />
+          </span>
+          <div>
+            <h2 className={sharedStyles.cardTitle}>Recent Stock Movements</h2>
+            <p className={sharedStyles.cardSubtitle}>
+              Latest load and unload audit entries across transfer point A1 and storage slots
+            </p>
+          </div>
         </div>
+        <Badge variant="neutral">{movements.length} Entries</Badge>
       </div>
 
       {movements.length === 0 ? (

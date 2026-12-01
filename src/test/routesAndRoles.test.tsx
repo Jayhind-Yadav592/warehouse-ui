@@ -250,4 +250,13 @@ describe('Role-gated routes, AppShell navigation, and AuthContext hydration', ()
     );
     expect(window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY)).toBeNull();
   });
+
+  it('renders public HomePage at / without requiring authentication or calling protected APIs', () => {
+    const { authService, fetchMock } = renderAppAt('/', { storedToken: null });
+
+    expect(screen.getByTestId('page-home')).toBeInTheDocument();
+    expect(screen.getByTestId('home-login-cta')).toHaveAttribute('href', '/login');
+    expect(authService.me).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });
